@@ -140,3 +140,23 @@ header.top > * {
     padding-inline: 16px;
   }
 }
+/* Fix horizontal overflow and RTL layout */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html[dir="rtl"],
+html[dir="rtl"] body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+html[dir="rtl"] #main,
+html[dir="rtl"] header,
+html[dir="rtl"] footer {
+  max-width: 100%;
+  min-width: 0;
+}
