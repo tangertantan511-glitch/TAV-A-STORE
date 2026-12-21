@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'; import { admin } from '@/lib/supabase'; import { buildPayload, rpcError } from '@/lib/order';
+import { NextResponse } from 'next/server'; import { admin } from '@/lib/supabaseAdmin'; import { buildPayload, rpcError } from '@/lib/order';
 export async function POST(req: Request) {
   const b = await req.json().catch(() => null); const r: any = buildPayload(b, true);
   if (r.error) return NextResponse.json({ error: r.error }, { status: 400 });
