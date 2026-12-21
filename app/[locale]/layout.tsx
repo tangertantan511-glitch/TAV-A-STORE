@@ -4,7 +4,22 @@ import CartProvider from '@/components/CartProvider'; import Header from '@/comp
 import WhatsAppFab from '@/components/WhatsAppFab'; import LoadingScreen from '@/components/LoadingScreen'; import Logo from '@/components/Logo'; import { dir, t } from '@/lib/i18n'; import { db } from '@/lib/supabase';
 const sans = Inter({ subsets: ['latin'], variable: '--sans' }); const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', variable: '--serif' });
 const ar = Noto_Naskh_Arabic({ subsets: ['arabic'], variable: '--ar' });
-export const metadata = { title: { default: 'TAVÉA — Maison de parfums', template: '%s — TAVÉA' }, description: 'Parfums de luxe, Maroc. Paiement à la livraison.', openGraph: { siteName: 'TAVÉA', type: 'website' } };
+export const metadata = {
+  title: {
+    default: 'TAVÉA -- Maison de parfums',
+    template: '%s -- TAVÉA',
+  },
+  description: 'Parfums de luxe au Maroc. Paiement à la livraison.',
+  openGraph: {
+    siteName: 'TAVÉA',
+    type: 'website',
+  },
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+};
 export default async function Layout({ children, params }: { children: React.ReactNode; params: { locale: string } }) {
   const l = params.locale; const tx = t(l); const other = l === 'ar' ? 'fr' : 'ar';
   const { data } = await db().from('settings').select('key,value').in('key', ['announcement', 'contact']);

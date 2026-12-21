@@ -38,3 +38,105 @@ label{display:block;font-size:13px;margin-bottom:6px}.row{margin-bottom:16px}.er
 .adm table{width:100%;border-collapse:collapse;font-size:14px}.adm th,.adm td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--stone);vertical-align:top}.adm .scroll{overflow-x:auto}
 .adm .cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:32px}.adm .card{background:var(--stone);padding:18px}.adm .card b{display:block;font-size:26px;margin-top:6px}
 .adm h2{font-size:28px;margin:32px 0 12px}.adm .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+/* TAVÉA -- Responsive Foundation */
+:root {
+  --ivory: #F2EDE0;
+  --black: #171717;
+  --char: #222222;
+  --gold: #C6A76A;
+  --stone: #E9E2D4;
+  --line: #D8CEBC;
+  --ink: #171717;
+  --mut: #777064;
+}
+
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  background: var(--ivory);
+}
+
+#main {
+  width: 100%;
+  min-width: 0;
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+.wrap {
+  padding-inline: clamp(16px, 4vw, 56px);
+}
+
+.grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.card img {
+  max-width: 100%;
+}
+
+header.top {
+  width: 100%;
+  min-width: 0;
+}
+
+header.top > * {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  header.top {
+    min-height: 64px;
+    gap: 8px;
+    padding-inline: 14px;
+  }
+
+  header.top > a {
+    flex-shrink: 0;
+  }
+
+  header.top > a svg {
+    width: 100px;
+  }
+
+  header.top nav:last-child {
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  header.top nav:last-child a,
+  header.top nav:last-child button {
+    white-space: nowrap;
+    font-size: 11px;
+  }
+
+  .card .serif {
+    font-size: 19px !important;
+  }
+
+  .wrap {
+    padding-inline: 16px;
+  }
+}
