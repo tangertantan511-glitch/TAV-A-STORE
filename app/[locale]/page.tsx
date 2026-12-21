@@ -1,0 +1,31 @@
+import Link from 'next/link'; import Image from 'next/image'; import { t, pick } from '@/lib/i18n'; import ProductCard from '@/components/ProductCard'; import Newsletter from '@/components/Newsletter'; import Bottle from '@/components/Bottle'; import RecentlyViewed from '@/components/RecentlyViewed'; import { db } from '@/lib/supabase';
+export const revalidate = 60;
+export default async function Home({ params }: { params: { locale: string } }) {
+  const l = params.locale; const tx: any = t(l); const c = db();
+  const [{ data: prods }, { data: st }, { data: revs }] = await Promise.all([
+    c.from('products').select('*, variants(*), product_images(*)').eq('active', true).order('created_at', { ascending: false }).limit(120),
+    c.from('settings').select('key,value').in('key', ['banner', 'hero', 'contact']),
+    c.from('reviews').select('*, products(name_fr,name_ar)').eq('approved', true).order('created_at', { ascending: false }).limit(3)]);
+  const all = prods || []; const S = (k: string) => st?.find((x) => x.key === k)?.value; const hero = S('hero'); const ban = S('banner'); const insta = S('contact')?.instagram;
+  const sale = (p: any) => p.variants.some((v: any) => v.compare_at_mad && +v.compare_at_mad > +v.price_mad);
+  const Row = ({ title, items, href }: any) => items.length ? <section className="wrap" style={{ padding: '0 0 72px' }}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 24 }}><h2 className="serif" style={{ fontSize: 38 }}>{title}</h2><Link href={href} className="lbl" style={{ textDecoration: 'underline' }}>{tx.all}</Link></div><div className="grid">{items.slice(0, 4).map((p: any) => <ProductCard key={p.id} p={p} l={l} />)}</div></section> : null;
+  const cats = [[tx.men, 'men'], [tx.women, 'women'], [tx.unisex, 'unisex']];
+  return (<>
+    <section className="dark wrap" style={{ position: 'relative', overflow: 'hidden', minHeight: 'min(86vh,720px)', display: 'grid', gap: 32, alignItems: 'center', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', padding: '56px clamp(16px,4vw,56px)' }}>
+      <div style={{ maxWidth: 560 }}><p className="lbl" style={{ color: 'var(--gold)' }}>TAVÉA</p><h1 className="serif" style={{ fontSize: 'clamp(42px,7vw,84px)', lineHeight: 1.02, margin: '14px 0' }}>{pick(l, hero?.fr, hero?.ar) || tx.hero}</h1>
+        <p className="mut" style={{ maxWidth: 440, marginBottom: 28 }}>{tx.heroSub}</p><Link className="btn g" href={`/${l}/shop`}>{tx.explore}</Link></div>
+      <div style={{ position: 'relative', aspectRatio: '4/5', maxHeight: 620, width: '100%', border: '1px solid var(--gold)' }}>{hero?.image ? <Image src={hero.image} alt="TAVÉA" fill priority sizes="(max-width:800px) 100vw, 50vw" style={{ objectFit: 'cover' }} /> : <Bottle slug="hero" family="amber" alt="TAVÉA" />}</div></section>
+    <section className="wrap" style={{ padding: '72px 0' }}><div className="grid">{cats.map(([n, g]) => <Link key={g} href={`/${l}/shop?gender=${g}`} style={{ textDecoration: 'none' }}><div className="ph" style={{ aspectRatio: '4/3' }}><Bottle slug={g} family={g === 'men' ? 'woody' : g === 'women' ? 'floral' : 'amber'} alt={n} /></div><p className="serif" style={{ fontSize: 28, marginTop: 10 }}>{n}</p></Link>)}</div></section>
+    <Row title={tx.best} items={all.filter((p) => p.best_seller)} href={`/${l}/shop?best=1`} />
+    <Row title={tx.newArr} items={all.filter((p) => p.is_new)} href={`/${l}/shop?new=1`} />
+    <Row title={tx.offers} items={all.filter(sale)} href={`/${l}/shop?sale=1`} />
+    <Row title={tx.gifts} items={all.filter((p) => p.is_gift_set)} href={`/${l}/shop?gift=1`} />
+    <section style={{ background: 'var(--stone)', padding: '88px clamp(16px,4vw,56px)', marginBottom: 72 }}><h2 className="serif" style={{ fontSize: 48 }}>{tx.storyT}</h2><p style={{ maxWidth: 540, lineHeight: 1.9, marginTop: 16 }}>{tx.storyP}</p><Link className="btn o" style={{ marginTop: 24 }} href={`/${l}/p/about`}>{tx.about}</Link></section>
+    <section className="wrap" style={{ paddingBottom: 72 }}><h2 className="serif" style={{ fontSize: 36, marginBottom: 20 }}>{tx.discover}</h2><div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,minmax(130px,1fr))' }}>{['Fresh', 'Woody', 'Floral', 'Oriental', 'Amber', 'Citrus', 'Musky', 'Sweet'].map((f) => <Link key={f} href={`/${l}/shop?family=${f}`} style={{ textDecoration: 'none' }}><div className="ph" style={{ aspectRatio: '1' }}><Bottle slug={f} family={f} alt={tx[f.toLowerCase()]} /></div><p className="lbl" style={{ marginTop: 8 }}>{tx[f.toLowerCase()]}</p></Link>)}</div><Link className="btn o" style={{ marginTop: 20 }} href={`/${l}/quiz`}>{tx.quiz}</Link></section>
+    {revs?.length ? <section className="wrap" style={{ paddingBottom: 72 }}><h2 className="serif" style={{ fontSize: 36, marginBottom: 20 }}>{tx.reviewsT}</h2><div className="grid">{revs.map((r: any) => <blockquote key={r.id} style={{ margin: 0, border: '1px solid var(--line)', padding: 20 }}><p style={{ color: 'var(--gold)' }}>{'★'.repeat(r.rating)}</p><p style={{ margin: '8px 0' }}>{r.body}</p><p className="lbl mut">{r.author} · {pick(l, r.products?.name_fr, r.products?.name_ar)}</p></blockquote>)}</div></section> : null}
+    {ban && (ban[l] || ban.fr) && <section className="wrap" style={{ paddingBottom: 72 }}><Link href={ban.href && ban.href.startsWith('/') ? ban.href : `/${l}/shop`} className="serif" style={{ display: 'block', border: '1px solid var(--gold)', padding: '48px 24px', textAlign: 'center', fontSize: 32, textDecoration: 'none' }}>{ban[l] || ban.fr}</Link></section>}
+    <section className="wrap" style={{ paddingBottom: 72 }}><h2 className="serif" style={{ fontSize: 32 }}>{tx.delivInfo}</h2><p className="mut" style={{ maxWidth: 560, marginTop: 8 }}>{tx.delivTxt}</p></section>
+    {insta && insta.startsWith('https://') && <section className="wrap" style={{ paddingBottom: 72 }}><h2 className="serif" style={{ fontSize: 32 }}>{tx.instaT}</h2><a className="btn o" style={{ marginTop: 12 }} href={insta} rel="noopener">{tx.insta}</a></section>}
+    <RecentlyViewed />
+    <section className="dark" style={{ padding: '88px 16px', textAlign: 'center' }}><h2 className="serif" style={{ fontSize: 42, marginBottom: 24 }}>{tx.newsT}</h2><Newsletter tx={tx} /></section></>);
+}
