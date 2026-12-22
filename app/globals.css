@@ -81,3 +81,25 @@ body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 .adm table{width:100%;border-collapse:collapse;font-size:14px}.adm th,.adm td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--stone);vertical-align:top}.adm .scroll{overflow-x:auto}
 .adm .cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:32px}.adm .card{background:var(--stone);padding:18px}.adm .card b{display:block;font-size:26px;margin-top:6px}
 .adm h2{font-size:28px;margin:32px 0 12px}.adm .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+/* TAVEA -- scroll reveal */
+.card-hidden {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.card-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 700ms cubic-bezier(.22,1,.36,1),
+    transform 700ms cubic-bezier(.22,1,.36,1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-hidden,
+  .card-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
